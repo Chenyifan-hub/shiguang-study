@@ -11,6 +11,7 @@
     "api": "node server/start.ts",
     "start": "node server/start.ts",
     "build": "vue-tsc --noEmit && vite build",
+    "build:pages": "vue-tsc --noEmit && vite build --mode pages --base /shiguang-study/ --outDir pages-dist && node -e \"require('node:fs').writeFileSync('pages-dist/.nojekyll','')\"",
     "test": "vitest run --coverage",
     "verify": "node tests/http.mjs"
   },

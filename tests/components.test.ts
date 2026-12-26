@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { it, expect, vi, afterEach, beforeEach } from 'vitest'
 import App from '../src/App.vue'
 import MapBridge from '../src/MapBridge.vue'
+import { visitorHeaders } from '../src/transport'
 import { calendar } from '../model'
 const state = { ...calendar(new Date('2027-01-01T10:00:00+08:00')), busy: [], mine: [] }
 const result = (data: unknown) => ({ ok: true, json: async () => data })
@@ -15,6 +16,14 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = vi.fn()
 })
 afterEach(() => vi.unstubAllGlobals())
+it('GitHub Pages 使用独立且持久的访客标识，本地沿用 Cookie', () => {
+  expect(visitorHeaders('')).toEqual({})
+  const visitor = visitorHeaders('https://example.org')
+  expect(visitor['X-Visitor']).toHaveLength(36)
+  expect(visitorHeaders('https://example.org')).toEqual(visitor)
+  localStorage.clear()
+  expect(visitorHeaders('https://example.org')).not.toEqual(visitor)
+})
 it('React 渲染座位并将选择传回 Vue', async () => {
   const w = mount(MapBridge, { props: { busy: ['A01'], selected: 'A02', filter: '靠窗' } })
   await vi.waitFor(() => expect(w.findAll('button')).toHaveLength(32))

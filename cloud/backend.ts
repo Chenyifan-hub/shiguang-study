@@ -18,11 +18,18 @@ function sample({ day, room, slot, seat }: Selection) {
 }
 export async function api(req: Request, db: Database) {
   const path = new URL(req.url).pathname
-  const cookie = req.headers
-    .get('cookie')
-    ?.match(/(?:^|; *)sg=([a-f0-9-]{36})(?:;|$)/)?.[1]
+  const pages = req.headers.get('Origin') === 'https://chenyifan-hub.github.io'
+  const cookie = pages
+    ? req.headers
+        .get('X-Visitor')
+        ?.match(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/)?.[0]
+    : req.headers
+        .get('cookie')
+        ?.match(/(?:^|; *)sg=([a-f0-9-]{36})(?:;|$)/)?.[1]
   const user = cookie || crypto.randomUUID()
   const headers = new Headers({ 'Cache-Control': 'private, no-store' })
+  if (pages && !cookie)
+    return Response.json({ message: '访客身份无效' }, { status: 403 })
   if (!cookie)
     headers.set(
       'Set-Cookie',

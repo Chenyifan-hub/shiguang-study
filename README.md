@@ -1,6 +1,6 @@
 # 拾光自习室
 
-[打开在线预约系统](https://shiguang-study-gpnu.true-ocean-0142.chatgpt.site)　[查看演示视频](docs/demo.mp4)
+[打开在线预约系统](https://chenyifan-hub.github.io/shiguang-study/)　[查看演示视频](docs/demo.mp4)
 
 广东技术师范大学人工智能学院　陈溢帆、姚捷帆
 
@@ -34,7 +34,7 @@ Vue 3、React、TypeScript、Node.js 和 SQLite 实现的自习座位预约课�
 | npm run build | vue-tsc 类型检查，再由 Vite 生成 dist |
 | npm start | 提供构建产物和后端 API |
 
-本地实测 13 项单元及组件测试通过。前端组件合计行覆盖率 99.42%，分支 91.44%，函数 72.41%，语句 99.42%。统计范围见 vite.config.ts，入口脚本不计入。真实 HTTP 回归单独运行。
+本地实测 14 项单元及组件测试通过。前端组件及传输模块合计行覆盖率 99.44%，分支 91.77%，函数 73.33%，语句 99.44%。统计范围见 vite.config.ts，入口脚本不计入。真实 HTTP 回归单独运行。
 
 ## 关键代码
 
@@ -47,9 +47,11 @@ Vue 3、React、TypeScript、Node.js 和 SQLite 实现的自习座位预约课�
 
 ## 部署说明
 
-公网版使用 Cloudflare Workers 和 D1，通过 Sites 部署。已使用两个独立 Chrome 会话完成创建、冲突提示、刷新、取消和重新预约测试。网站使用浏览器访客身份，首次访问时可能需要完成浏览器验证。公开仓库中的报告省略学号。
+前端托管于 GitHub Pages，预约 API 使用 Cloudflare Workers，数据保存在 D1。GitHub Pages 版使用浏览器本地存储区分访客，清除网站数据后将无法管理原有预约。已使用两个独立 Chrome 会话完成创建、冲突提示、刷新、取消和重新预约测试。网站使用浏览器访客身份，首次访问时可能需要完成浏览器验证。公开仓库中的报告省略学号。
 
-云端代码位于 cloud 目录，沿用根目录的 model.ts 和前端构建产物。使用 Node.js 24，在项目根目录更新 dist 后进入 cloud 并执行 `node build.mjs`，可生成独立的 dist/server/index.js。部署到新的 Worker 时，先在新的 D1 数据库执行 cloud/drizzle/0000_bookings.sql，绑定名为 DB。线上用户预约写入 D1，样例占座按固定公式生成。本机 SQLite 和云端 D1 各自保存数据。GitHub 推送与网站部署相互独立。
+在项目根目录执行 `npm run build:pages`，将 pages-dist 的内容（包含 .nojekyll）发布到 gh-pages 分支根目录。仓库的 Pages 发布源为 gh-pages 分支的根目录。若更换地址，需要同步修改 package.json 中的 base、.env.pages 的接口地址以及 cloud 下的来源限制和首页跳转目标。
+
+云端代码位于 cloud 目录，沿用根目录的 model.ts。使用 Node.js 24，进入 cloud 并执行 `node build.mjs`，可生成独立的 dist/server/index.js。部署到新的 Worker 时，先在新的 D1 数据库执行 cloud/drizzle/0000_bookings.sql，绑定名为 DB。线上用户预约写入 D1，样例占座按固定公式生成。本机 SQLite 和云端 D1 各自保存数据。推送 main 不会自动更新 gh-pages 或云端接口。
 
 可选 Docker 部署命令如下，当前环境未安装 Docker，未实机验证。以下配置将服务绑定至主机回环地址，供同机反向代理使用。
 

@@ -25,6 +25,7 @@ import {
 } from 'lucide-vue-next'
 import { slots, rooms, tags, seats, ended, type Booking, type State } from '../model'
 import MapBridge from './MapBridge.vue'
+import { apiBase, visitorHeaders } from './transport'
 const data = ref<State>(),
   day = ref(''),
   slot = ref(0),
@@ -77,9 +78,9 @@ function show(kind: typeof action.value, b?: Booking) {
   modal.value?.showModal()
 }
 async function request(path: string, method = 'GET', body?: Booking) {
-  const res = await fetch('/api/' + path, {
+  const res = await fetch(apiBase + '/api/' + path, {
     method,
-    headers: { 'Content-Type': 'application/json', 'X-Study': '1' },
+    headers: { 'Content-Type': 'application/json', 'X-Study': '1', ...visitorHeaders() },
     body: body ? JSON.stringify(body) : undefined,
   })
   const state = await res.json()
@@ -301,7 +302,7 @@ onBeforeUnmount(() => clearTimeout(timer))
             ><span>已预约</span><button @click="show('cancel', b)">取消预约</button></template
           >
         </article>
-        <p class="note">预约与本浏览器的访客身份关联，清除 Cookie 后将无法管理原预约。</p>
+        <p class="note">预约与本浏览器的访客身份关联，清除网站数据后将无法管理原预约。</p>
       </section>
     </template>
     <p v-else-if="!error">正在读取座位信息…</p>
@@ -319,7 +320,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         <p>
           同一时段限约一座。切换日期、时段、自习室或偏好时，会自动选中首个匹配的空座。请核对座号后确认。
         </p>
-        <p>访客身份保存在浏览器 Cookie 中。请用同一浏览器管理预约，离开前带走个人物品。</p>
+        <p>访客身份保存在浏览器中。请用同一浏览器管理预约，离开前带走个人物品。</p>
         <button class="primary" @click="modal?.close()">知道了</button></template
       >
       <template v-else-if="target"
